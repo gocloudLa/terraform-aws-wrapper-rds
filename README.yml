@@ -475,6 +475,7 @@ important_notes: |
   - **⚠️ Public Access:** Control internet exposure of the instance with `publicly_accessible = true` or `false`.
   - **ℹ️ Storage Growth:** Set `max_allocated_storage = 0` to allow unlimited storage growth.
 input_table: |
+  | identifier | Name of the RDS instance | `string` | `"${local.common_name}-${each.key}"` | no |
   | engine | Database engine | `string` | `"mariadb"` | no |
   | engine_version | Desired engine version | `string` | `"10.6.14"` | no |
   | instance_class | Resource size | `string` | `"db.t3.micro"` | no |

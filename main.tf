@@ -3,7 +3,7 @@ module "rds" {
   source   = "terraform-aws-modules/rds/aws"
   version  = "7.2.1"
 
-  identifier                     = try(each.value.identifier, var.rds_defaults.identifier, "${local.common_name}-${each.key}")
+  identifier                     = try(each.value.identifier, "${local.common_name}-${each.key}")
   instance_use_identifier_prefix = try(each.value.instance_use_identifier_prefix, var.rds_defaults.instance_use_identifier_prefix, false)
   ## master user & password
   username                      = try(each.value.username, var.rds_defaults.username, "root")
