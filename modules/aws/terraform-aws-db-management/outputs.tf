@@ -6,7 +6,7 @@ output "lambda_function_arn" {
 
 output "lambda_function_name" {
   description = "The name of the Lambda Function"
-  value       = try(module.lambda_db_management.aws_lambda_function.this[0].function_name, "")
+  value       = try(module.lambda_db_management[0].lambda_function_name, "")
 }
 
 output "lambda_role_arn" {

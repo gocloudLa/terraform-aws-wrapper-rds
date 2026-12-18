@@ -1,5 +1,4 @@
 locals {
-
-  condition_create                 = var.create && var.db_name != "" ? true : false
-  condition_create_s3_dump_objects = local.condition_create && var.local_path_custom_scripts != "" ? true : false
+  condition_create                = var.create && (var.db_name != "" || length(var.databases) > 0)
+  condition_build_container_image = local.condition_create && var.build_container_image && var.container_image_uri == ""
 }

@@ -1,20 +1,31 @@
-# Lambda Function
-output "lambda_function_arn" {
-  description = "The ARN of the Lambda Function"
-  value       = try(module.lambda_restore_dump.aws_lambda_function.this[0].arn, "")
+# AWS Batch
+output "batch_job_queue_arn" {
+  description = "ARN of the AWS Batch job queue."
+  value       = try(aws_batch_job_queue.this[0].arn, "")
 }
 
-output "lambda_function_name" {
-  description = "The name of the Lambda Function"
-  value       = try(module.lambda_restore_dump.aws_lambda_function.this[0].function_name, "")
+output "batch_job_definition_arn" {
+  description = "ARN of the AWS Batch job definition."
+  value       = try(aws_batch_job_definition.this[0].arn, "")
 }
 
-output "lambda_role_arn" {
-  description = "The ARN of the IAM role created for the Lambda Function"
-  value       = try(module.lambda_restore_dump.aws_iam_role.lambda[0].arn, "")
+output "batch_job_definition_name" {
+  description = "Name of the AWS Batch job definition."
+  value       = try(aws_batch_job_definition.this[0].name, "")
 }
 
-output "lambda_role_name" {
-  description = "The name of the IAM role created for the Lambda Function"
-  value       = try(module.lambda_restore_dump.aws_iam_role.lambda[0].name, "")
+# Image Builder / ECR
+output "container_image_uri" {
+  description = "Resolved ECR image URI used by container jobs."
+  value       = local.condition_create ? local.resolved_container_image_uri : ""
+}
+
+output "ecr_repository_url" {
+  description = "ECR repository URL when Image Builder is enabled."
+  value       = try(aws_ecr_repository.this[0].repository_url, "")
+}
+
+output "image_builder_pipeline_arn" {
+  description = "ARN of the Image Builder pipeline when build_container_image is enabled."
+  value       = try(aws_imagebuilder_image_pipeline.this[0].arn, "")
 }

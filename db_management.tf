@@ -32,3 +32,17 @@ module "db_management" {
 
   tags = local.common_tags
 }
+
+# The SSM event of the first apply is lost: it is sent before its rule and the database exist.
+# Runs once per database instance, later changes are handled by the event.
+# The input makes it wait for the instance, its secret and its DNS record.
+resource "aws_lambda_invocation" "db_management" {
+  for_each = toset([for key, value in var.rds_parameters : key if try(value.enable_db_management, var.rds_defaults.enable_db_management, false)])
+
+  function_name = module.db_management[each.key].lambda_function_name
+  input = jsonencode({
+    db_instance = module.rds[each.key].db_instance_resource_id
+    secret      = aws_secretsmanager_secret_version.secret_val[each.key].secret_id
+    dns_record  = try(aws_route53_record.rds["${each.key}-"].fqdn, "")
+  })
+}

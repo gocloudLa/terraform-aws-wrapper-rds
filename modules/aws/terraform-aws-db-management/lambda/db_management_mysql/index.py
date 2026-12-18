@@ -74,7 +74,7 @@ def connect_to_mysql():
     return conn
   except pymysql.Error as err:
     logging.error(f"Database connection error: {err}")
-    return None
+    raise
 
 def execute_query(cursor, query):
   log_query(query)
@@ -132,6 +132,10 @@ def create_users(data):
 
       query_user = f"CREATE USER IF NOT EXISTS '{username}'@'{host}' IDENTIFIED BY '{password}'"
       execute_query(cursor, query_user)
+
+      # CREATE USER IF NOT EXISTS does not change the password of an existing user
+      query_password = f"ALTER USER '{username}'@'{host}' IDENTIFIED BY '{password}'"
+      execute_query(cursor, query_password)
 
     query_flush = "FLUSH PRIVILEGES"
     execute_query(cursor, query_flush)
@@ -223,9 +227,11 @@ def lambda_handler(event, context):
     
 
   except Exception as e:
-    # Log the exception
+    # Log the exception and fail the invocation
     logger.error(f"An error occurred: {e}")
+    raise
 
-  # Print all log messages at the end of execution or upon exception
-  log_event = '\n'.join(log_messages)
-  logger.info(log_event)
+  finally:
+    # Print all log messages at the end of execution or upon exception
+    log_event = '\n'.join(log_messages)
+    logger.info(log_event)

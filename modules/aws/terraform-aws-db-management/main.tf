@@ -46,6 +46,8 @@ module "lambda_db_management" {
 
   layers      = [aws_lambda_layer_version.this[0].arn]
   source_path = local.lambda_source_path
+  # Same code in several RDS builds the same zip at the same time: one zip per function
+  hash_extra = var.name
 
   cloudwatch_logs_retention_in_days           = var.cloudwatch_logs_retention_in_days
   cloudwatch_logs_deletion_protection_enabled = var.cloudwatch_logs_deletion_protection_enabled

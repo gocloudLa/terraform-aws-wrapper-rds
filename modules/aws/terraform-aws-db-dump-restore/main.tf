@@ -1,72 +1,29 @@
-module "lambda_restore_dump" {
-  source  = "terraform-aws-modules/lambda/aws"
-  version = "8.7.0"
+# SQL scripts executed after the restore. The dumps stay in the bucket of the source.
+module "s3_custom_scripts" {
+  source  = "terraform-aws-modules/s3-bucket/aws"
+  version = "5.10.0"
 
-  count = local.condition_create ? 1 : 0
+  count = local.condition_create_scripts_bucket ? 1 : 0
 
-  function_name = var.name
-  description   = var.description
-  handler       = "index.lambda_handler"
-  runtime       = "python3.13"
+  bucket                   = local.scripts_bucket_name
+  control_object_ownership = true
+  object_ownership         = "BucketOwnerEnforced"
 
-  memory_size = var.memory_size
-  timeout     = var.timeout
-
-  vpc_subnet_ids         = var.vpc_subnet_ids
-  vpc_security_group_ids = var.vpc_security_group_ids
-  attach_network_policy  = var.attach_network_policy
-
-  attach_policy_statements = true
-  policy_statements = {
-    s3_read = {
-      effect = "Allow",
-      actions = [
-        "s3:GetObject"
-      ],
-      resources = [
-        "${local.s3_bucket_arn}/*"
-      ]
-    }
-    s3_list = {
-      effect = "Allow",
-      actions = [
-        "s3:ListBucket"
-      ],
-      resources = [
-        "${local.s3_bucket_arn}"
-      ]
-    }
-    secrets_manager = {
-      effect    = "Allow",
-      actions   = ["secretsmanager:DescribeSecret", "secretsmanager:GetSecretValue"],
-      resources = [var.secret_arn]
-    }
-  }
-  ignore_source_code_hash      = true
-  trigger_on_package_timestamp = false
-
-  layers      = [aws_lambda_layer_version.this[0].arn]
-  source_path = local.lambda_source_path
-
-  cloudwatch_logs_retention_in_days           = var.cloudwatch_logs_retention_in_days
-  cloudwatch_logs_deletion_protection_enabled = var.cloudwatch_logs_deletion_protection_enabled
-
-  environment_variables = {
-    "SECRET_NAME" : "${var.secret_name}"
-    "DB_NAME" : "${var.db_name}"
-    "BUCKET_NAME" : "${var.s3_bucket_name}"
-    "BUCKET_BACKUP_FILE" : local.backup_latest_name
-    "BUCKET_CUSTOM_SCRIPTS_PATH" : "custom_scripts/"
+  versioning = {
+    status     = false
+    mfa_delete = false
   }
 
   tags = var.tags
 }
 
-resource "aws_lambda_layer_version" "this" {
-  count = local.condition_create ? 1 : 0
+module "s3_custom_scripts_objects" {
+  source  = "terraform-aws-modules/s3-bucket/aws//modules/object"
+  version = "5.10.0"
 
-  filename            = local.lambda_layer_filename
-  description         = var.description
-  layer_name          = var.name
-  compatible_runtimes = ["python3.13"]
+  for_each    = local.custom_scripts
+  bucket      = module.s3_custom_scripts[0].s3_bucket_id
+  key         = each.key
+  file_source = each.value
+  source_hash = filemd5(each.value)
 }

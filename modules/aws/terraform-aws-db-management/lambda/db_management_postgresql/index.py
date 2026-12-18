@@ -77,7 +77,7 @@ def connect_to_postgresql(dbname=None):
         return conn
     except psycopg2.Error as err:
         logging.error(f"Database connection error: {err}")
-        return None
+        raise
 
 
 def execute_query(cursor, query):
@@ -342,9 +342,11 @@ def lambda_handler(event, context):
     
 
   except Exception as e:
-    # Log the exception
+    # Log the exception and fail the invocation
     logger.error(f"An error occurred: {e}")
+    raise
 
-  # Print all log messages at the end of execution or upon exception
-  log_event = '\n'.join(log_messages)
-  logger.info(log_event)
+  finally:
+    # Print all log messages at the end of execution or upon exception
+    log_event = '\n'.join(log_messages)
+    logger.info(log_event)
