@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/gocloudLa/terraform-aws-wrapper-rds/compare/v1.5.0...v1.6.0) (2026-12-10)
+
+
+### Features
+
+* **module:** add variables for custom values ([#43](https://github.com/gocloudLa/terraform-aws-wrapper-rds/issues/43)) ([767e828](https://github.com/gocloudLa/terraform-aws-wrapper-rds/commit/767e82825cbc787df59fce07b94ae30e958668a3))
+
 ## [1.5.0](https://github.com/gocloudLa/terraform-aws-wrapper-rds/compare/v1.4.0...v1.5.0) (2026-08-14)
 
 
